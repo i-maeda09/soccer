@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>サッカーのルールクイズ 50問</title>
+    
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #e8f5e9;
+            color: #333;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            line-height: 1.6;
+        }
+
+        .container {
+            background-color: #ffffff;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+            width: 90%;
+            max-width: 600px;
+            text-align: center;
+        }
+
+        h1 {
+            color: #4caf50;
+            margin-bottom: 20px;
+        }
+
+        #question-area {
+            text-align: left;
+            margin-bottom: 20px;
+        }
+        
+        #question-text {
+            font-size: 1.2em;
+            margin: 10px 0;
+            padding: 10px;
+            background-color: #f1f8e9;
+            border-radius: 8px;
+            border-left: 5px solid #81c784;
+            font-weight: bold;
+        }
+
+        #translation-text {
+            font-size: 0.9em;
+            color: #555;
+            margin-bottom: 20px;
+            padding-left: 5px;
+            border-bottom: 1px dashed #ccc;
+            padding-bottom: 5px;
+            text-align: right;
+        }
+
+        /* 穴埋め問題の選択肢 */
+        .choices {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        /* 並べ替え問題の専用エリア */
+        #ordering-area {
+            border: 1px solid #ddd;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            background-color: #f9f9f9;
+        }
+
+        #answer-display { /* 解答エリア */
+            min-height: 40px;
+            border: 2px dashed #4caf50;
+            padding: 10px;
+            margin-bottom: 15px;
+            background-color: #ffffff;
+            border-radius: 5px;
+            text-align: left;
+        }
+
+        #word-choices { /* 選択肢エリア */
+            min-height: 40px;
+            padding: 10px 0;
+            text-align: left;
+        }
+
+        .word-button { /* 単語ボタン */
+            background-color: #c8e6c9;
+            color: #388e3c;
+            border: none;
+            padding: 8px 12px;
+            font-size: 1em;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+            display: inline-block;
+            transition: background-color 0.1s;
+        }
+
+        .word-button:hover {
+            background-color: #a5d6a7;
+        }
+        
+        /* 穴埋め問題ボタンと共通スタイル */
+        .choice-button {
+            background-color: #c8e6c9;
+            color: #388e3c;
+            border: none;
+            padding: 12px;
+            font-size: 1em;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s;
+            text-align: left;
+        }
+
+        .choice-button:hover:not(:disabled), .word-button:hover:not(:disabled) {
+            background-color: #a5d6a7;
+            transform: translateY(-2px);
+        }
+
+        .choice-button:disabled, .word-button:disabled {
+            cursor: default;
+            opacity: 0.7;
+            transform: none;
+        }
+
+        .correct {
+            background-color: #66bb6a !important;
+            color: white;
+            font-weight: bold;
+        }
+
+        .wrong {
+            background-color: #ef5350 !important;
+            color: white;
+            font-weight: bold;
+        }
+
+        #feedback {
+            min-height: 1.2em;
+            font-weight: bold;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        #next-button, #restart-button {
+            background-color: #4caf50;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            font-size: 1.1em;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            margin-top: 10px;
+        }
+
+        #next-button:disabled {
+            background-color: #a5d6a7;
+            cursor: default;
+        }
+
+        #result-area {
+            padding: 20px;
+            border: 2px dashed #4caf50;
+            border-radius: 10px;
+        }
+        
+        #result-area h2 { 
+            font-size: 2em;
+            color: #d32f2f;
+            margin-top: 0;
+            margin-bottom: 20px;
+            border-bottom: 3px solid #d32f2f;
+            padding-bottom: 10px;
+        }
+
+        #score-text {
+            font-size: 1.5em;
+            color: #388e3c;
+            font-weight: bold;
+        }
+
+        #message {
+            font-size: 1.3em;
+            margin: 15px 0;
+            color: #004d40;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body> 
+    
+    <div class="container">
+        <h1>⚽ サッカーのルールクイズ 50問</h1>
+        
+        <div id="quiz-area">
+            <h2 id="question-number">Question 1</h2>
+            
+            <div id="question-area">
+                <p id="question-text">ここに問題文が表示されます。</p>
+                <p id="translation-text">（補足/訳）ここに補足情報が表示されます。</p>
+            </div>
+
+            <div id="fillin-choices" class="choices">
+            </div>
+
+            <div id="ordering-area" class="hidden">
+                <div id="answer-display"></div>
+                <div id="word-choices"></div>
+            </div>
+
+            <p id="feedback"></p>
+            <button id="next-button" disabled>次の問題へ</button>
+        </div>
+
+        <div id="result-area" class="hidden">
+            <h2>最終結果発表！</h2> 
+            <p id="score-text">0 / 0 問 正解</p>
+            <p id="message"></p>
+            <button id="restart-button">もう一度チャレンジ！</button>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. 問題データ (全50問: サッカーのルールのみ) ---
+        const quizData = [
+            // --- 【基礎・フィールド】 (10問) ---
+            {
+                type: "fill-in",
+                question: "フィールドのタッチラインとゴールラインで構成される境界線のことを何と呼ぶ？",
+                translation: "フィールドの構成",
+                choices: ["ペナルティエリア", "フィールドオブプレイ", "センターサークル", "ゴールエリア"],
+                answer: "フィールドオブプレイ",
+                grammar: "ルール1: フィールド"
+            },
+            {
+                type: "fill-in",
+                question: "サッカーコートの横の線（長い方）を（ ）という。",
+                translation: "ラインの名称",
+                choices: ["ゴールライン", "ペナルティライン", "センターライン", "タッチライン"],
+                answer: "タッチライン",
+                grammar: "ルール1: フィールド"
+            },
+            {
+                type: "fill-in",
+                question: "ゴールライン上の、ゴールから11m離れた地点にある印を何と呼ぶ？",
+                translation: "ペナルティキックの場所",
+                choices: ["ゴールマーク", "コーナーマーク", "ペナルティマーク", "フリーキックマーク"],
+                answer: "ペナルティマーク",
+                grammar: "ルール1: フィールド"
+            },
+            {
+                type: "fill-in",
+                question: "ゴールキーパーが手でボールを扱える範囲を（ ）という。",
+                translation: "エリアの定義",
+                choices: ["ゴールエリア", "ペナルティエリア", "フリーキックエリア", "センターサークル"],
+                answer: "ペナルティエリア",
+                grammar: "ルール1: フィールド"
+            },
+            {
+                type: "fill-in",
+                question: "試合開始のキックオフ時に、相手チームの競技者はセンターサークル内に（ ）ならない。",
+                translation: "キックオフのルール",
+                choices: ["入っても良い", "入らなければ", "入っては", "必ず入らなければ"],
+                answer: "入っては",
+                grammar: "ルール8: プレーの開始"
+            },
+            {
+                type: "fill-in",
+                question: "ゴールラインに設置されているゴールの内側の幅は（ ）メートル。",
+                translation: "ゴールの寸法",
+                choices: ["7.32", "8.00", "5.50", "9.15"],
+                answer: "7.32",
+                grammar: "ルール1: ゴール"
+            },
+            {
+                type: "fill-in",
+                question: "コーナーアークから最も近い場所で、相手競技者はボールから（ ）以上離れなければならない。",
+                translation: "コーナーキックの距離",
+                choices: ["9.15m", "7.32m", "5.5m", "11m"],
+                answer: "9.15m",
+                grammar: "ルール17: コーナーキック"
+            },
+            {
+                type: "fill-in",
+                question: "サッカーの公式戦は前後半（ ）分ずつで行われる。",
+                translation: "試合時間",
+                choices: ["30", "40", "45", "50"],
+                answer: "45",
+                grammar: "ルール7: 試合時間"
+            },
+            {
+                type: "fill-in",
+                question: "ハーフタイムの休憩時間は、原則として（ ）分を超えてはならない。",
+                translation: "ハーフタイム",
+                choices: ["5", "10", "15", "20"],
+                answer: "15",
+                grammar: "ルール7: 休憩時間"
+            },
+            {
+                type: "fill-in",
+                question: "サッカーボールの円周の長さは、規定で（ ）センチメートル。",
+                translation: "ボールの規定",
+                choices: ["58〜61", "68〜70", "72〜74", "74〜76"],
+                answer: "68〜70",
+                grammar: "ルール2: ボール"
+            },
+
+            // --- 【競技者・交代・審判】 (10問) ---
+            {
+                type: "fill-in",
+                question: "試合中に各チームが交代できる競技者の数は、通常（ ）人までと定められている。",
+                translation: "交代人数（一般規定）",
+                choices: ["3", "5", "7", "10"],
+                answer: "5",
+                grammar: "ルール3: 競技者数"
+            },
+            {
+                type: "fill-in",
+                question: "主審が競技者を退場させる際に示すカードの色は？",
+                translation: "退場処分",
+                choices: ["青", "赤", "黄", "緑"],
+                answer: "赤",
+                grammar: "ルール12: 罰則"
+            },
+            {
+                type: "fill-in",
+                question: "交代要員は、ピッチに入る前に（ ）の許可を得なければならない。",
+                translation: "交代の手続き",
+                choices: ["キャプテン", "監督", "副審", "主審"],
+                answer: "主審",
+                grammar: "ルール3: 交代の手続き"
+            },
+            {
+                type: "fill-in",
+                question: "競技者はフィールド内で主審の許可なくユニフォームを脱いだ場合、（ ）の対象となる。",
+                translation: "ユニフォームに関する罰則",
+                choices: ["警告（イエローカード）", "退場（レッドカード）", "ペナルティキック", "フリーキック"],
+                answer: "警告（イエローカード）",
+                grammar: "ルール4: 競技者の用具"
+            },
+            {
+                type: "fill-in",
+                question: "競技者がフィールドに入る際に着用しなければならない装備のうち、着用が義務付けられているのは（ ）である。",
+                translation: "義務付けられた用具",
+                choices: ["手袋", "帽子", "すね当て（シンガード）", "スポーツグラス"],
+                answer: "すね当て（シンガード）",
+                grammar: "ルール4: 必須の用具"
+            },
+            {
+                type: "fill-in",
+                question: "主審が負傷によりプレーを中断した場合、ボールの再開方法は（ ）である。",
+                translation: "プレーの再開方法",
+                choices: ["フリーキック", "ペナルティキック", "ドロップボール", "スローイン"],
+                answer: "ドロップボール",
+                grammar: "ルール8: ドロップボール"
+            },
+            {
+                type: "fill-in",
+                question: "主審の決定は（ ）であり、異議を唱えることはできない。",
+                translation: "主審の権限",
+                choices: ["絶対的", "最終的", "状況的", "暫定的"],
+                answer: "最終的",
+                grammar: "ルール5: 主審"
+            },
+            {
+                type: "fill-in",
+                question: "ゴールキーパーは、他の競技者と区別するために（ ）色のウェアを着用しなければならない。",
+                translation: "GKの服装",
+                choices: ["青", "緑", "異なる", "白"],
+                answer: "異なる",
+                grammar: "ルール4: GKの服装"
+            },
+            {
+                type: "fill-in",
+                question: "競技者が審判に対して過度な異議を示す行為は（ ）の対象となる。",
+                translation: "異議の罰則",
+                choices: ["フリーキック", "警告（イエローカード）", "退場（レッドカード）", "得点の取り消し"],
+                answer: "警告（イエローカード）",
+                grammar: "ルール12: 警告"
+            },
+            {
+                type: "fill-in",
+                question: "一時的な退場処分（シンビン）が適用されるのは、主に（ ）である。",
+                translation: "シンビンの適用",
+                choices: ["プロの試合", "ユースの試合", "国際試合", "高校の試合"],
+                answer: "ユースの試合",
+                grammar: "ルール12: 一時的退場"
+            },
+            
+            // --- 【反則と不正行為】 (10問) ---
+            {
+                type: "fill-in",
+                question: "競技者が手や腕で意図的にボールに触れる反則を（ ）という。",
+                translation: "ハンドリング",
+                choices: ["キッキング", "ハンド", "ホールディング", "チャージング"],
+                answer: "ハンド",
+                grammar: "ルール12: ハンド"
+            },
+            {
+                type: "fill-in",
+                question: "相手競技者に引っかかったり、転ばされたりして倒れる行為を（ ）という。",
+                translation: "ファウルの種類",
+                choices: ["トリッピング", "ダイビング", "オブストラクション", "チャージング"],
+                answer: "トリッピング",
+                grammar: "ルール12: トリッピング"
+            },
+            {
+                type: "fill-in",
+                question: "相手競技者に突進し、ファウルを犯す行為を（ ）という。",
+                translation: "ファウルの種類",
+                choices: ["ホールディング", "キッキング", "オブストラクション", "チャージング"],
+                answer: "チャージング",
+                grammar: "ルール12: チャージング"
+            },
+            {
+                type: "fill-in",
+                question: "ゴールキーパーがペナルティエリア外でボールを手で扱った場合、相手チームに（ ）が与えられる。",
+                translation: "GKのハンドリング反則",
+                choices: ["ペナルティキック", "間接フリーキック", "直接フリーキック", "ドロップボール"],
+                answer: "直接フリーキック",
+                grammar: "ルール12: GKの反則"
+            },
+            {
+                type: "fill-in",
+                question: "ボールをプレーする意思なく、相手競技者の邪魔をする行為を（ ）という。",
+                translation: "妨害行為",
+                choices: ["オブストラクション", "ホールディング", "トリッピング", "ダイビング"],
+                answer: "オブストラクション",
+                grammar: "ルール12: オブストラクション"
+            },
+            {
+                type: "fill-in",
+                question: "相手競技者を負傷させる可能性がある、過度な力を用いたプレーは（ ）の対象となる。",
+                translation: "危険なプレー",
+                choices: ["警告（イエローカード）", "退場（レッドカード）", "間接フリーキック", "アドバンテージ"],
+                answer: "退場（レッドカード）",
+                grammar: "ルール12: 著しい反則"
+            },
+            {
+                type: "fill-in",
+                question: "シミュレーション（意図的な欺き行為）を行った競技者は（ ）の対象となる。",
+                translation: "シミュレーションの罰則",
+                choices: ["アドバンテージ", "警告（イエローカード）", "退場（レッドカード）", "間接フリーキック"],
+                answer: "警告（イエローカード）",
+                grammar: "ルール12: 警告"
+            },
+            {
+                type: "fill-in",
+                question: "ボールがペナルティエリア内でゴールキーパーに意図的にキックバックされた場合、GKが手で触れると（ ）となる。",
+                translation: "バックパスルール",
+                choices: ["直接フリーキック", "間接フリーキック", "ペナルティキック", "ドロップボール"],
+                answer: "間接フリーキック",
+                grammar: "ルール12: GKの反則"
+            },
+            {
+                type: "fill-in",
+                question: "ゴールキーパーがボールをキャッチした後、6秒を超えて保持し続けた場合、（ ）となる。",
+                translation: "6秒ルール",
+                choices: ["直接フリーキック", "間接フリーキック", "ペナルティキック", "警告（イエローカード）"],
+                answer: "間接フリーキック",
+                grammar: "ルール12: GKの反則"
+            },
+            {
+                type: "fill-in",
+                question: "フリーキックの際に、相手競技者が9.15mの距離を守らなかった場合、（ ）となる。",
+                translation: "距離の不正",
+                choices: ["退場", "警告（イエローカード）", "ペナルティキック", "ドロップボール"],
+                answer: "警告（イエローカード）",
+                grammar: "ルール12: 警告"
+            },
+
+            // --- 【オフサイド】 (10問) ---
+            {
+                type: "fill-in",
+                question: "オフサイドポジションにいる競技者は、そのことで利益を得た場合、（ ）となる。",
+                translation: "オフサイドの成立",
+                choices: ["警告", "退場", "優位性（アドバンテージ）", "反則（オフサイド）"],
+                answer: "反則（オフサイド）",
+                grammar: "ルール11: オフサイド"
+            },
+            {
+                type: "fill-in",
+                question: "オフサイドポジションとは、相手競技者の（ ）よりゴールラインに近い位置にいることである。",
+                translation: "オフサイドポジションの定義",
+                choices: ["2番目から", "最後から2人目", "最後から3人目", "最後から4人目"],
+                answer: "最後から2人目",
+                grammar: "ルール11: ポジション"
+            },
+            {
+                type: "fill-in",
+                question: "オフサイドポジションにいても、ボールが（ ）から出た場合は反則にはならない。",
+                translation: "オフサイドが適用されない場面",
+                choices: ["コーナーキック", "ペナルティキック", "フリーキック", "キックオフ"],
+                answer: "コーナーキック",
+                grammar: "ルール11: 適用されない場面"
+            },
+            {
+                type: "fill-in",
+                question: "オフサイドポジションは、ハーフウェイライン（センターライン）を（ ）側で判断される。",
+                translation: "オフサイドの位置",
+                choices: ["味方", "中央", "相手", "どちらの"],
+                answer: "相手",
+                grammar: "ルール11: ポジション"
+            },
+            {
+                type: "fill-in",
+                question: "オフサイドの反則があった場合、相手チームに（ ）が与えられる。",
+                translation: "オフサイドの罰則",
+                choices: ["間接フリーキック", "直接フリーキック", "ペナルティキック", "ドロップボール"],
+                answer: "間接フリーキック",
+                grammar: "ルール11: 罰則"
+            },
+            {
+                type: "fill-in",
+                question: "オフサイドポジションにある競技者がボールを（ ）しようとした場合、オフサイドとなる。",
+                translation: "オフサイドの行動",
+                choices: ["プレー", "ブロック", "奪う", "パス"],
+                answer: "プレー",
+                grammar: "ルール11: 関与"
+            },
+            {
+                type: "fill-in",
+                question: "オフサイドポジションにある競技者の（ ）はオフサイドの判断に含まれない。",
+                translation: "オフサイドの身体部位",
+                choices: ["手や腕", "頭", "足", "体幹"],
+                answer: "手や腕",
+                grammar: "ルール11: 身体部位"
+            },
+            {
+                type: "fill-in",
+                question: "相手競技者がセーブして跳ね返ったボールにオフサイドポジションの競技者が関与した場合、（ ）となる。",
+                translation: "リバウンドへの関与",
+                choices: ["オフサイド", "ノーファウル", "警告", "ドロップボール"],
+                answer: "オフサイド",
+                grammar: "ルール11: 関与"
+            },
+            {
+                type: "fill-in",
+                question: "スローインから直接ボールを受けた競技者は、たとえオフサイドポジションにいても（ ）にならない。",
+                translation: "スローインからのオフサイド",
+                choices: ["反則", "アウト", "オフサイド", "警告"],
+                answer: "オフサイド",
+                grammar: "ルール11: 適用されない場面"
+            },
+            {
+                type: "fill-in",
+                question: "オフサイドの反則は、その反則が起こった場所で（ ）フリーキックにより再開される。",
+                translation: "オフサイドの再開場所",
+                choices: ["直接", "間接", "ペナルティ", "ゴール"],
+                answer: "間接",
+                grammar: "ルール11: 罰則"
+            },
+
+            // --- 【セットプレー・再開】 (10問) ---
+            {
+                type: "ordering",
+                question: "次の語句を並べ替えて、キックオフの正しい手順を説明する文を完成させなさい。<br><br><span style='color:#d32f2f;'>[ プレー / 開始 / の / 合図 / は / 主審 / の / ホイッスル / だ / 。 ]</span>",
+                translation: "キックオフの合図",
+                words: ["プレー", "開始", "の", "合図", "は", "主審", "の", "ホイッスル", "だ", "."],
+                answer: "プレー 開始 の 合図 は 主審 の ホイッスル だ .",
+                grammar: "ルール8: キックオフ"
+            },
+            {
+                type: "ordering",
+                question: "次の語句を並べ替えて、スローインの正しい手順を説明する文を完成させなさい。<br><br><span style='color:#d32f2f;'>[ 両手 / を / 使い / 、/ 頭上 / を / 通し / て / ボール / を / 投げ / る / 。 ]</span>",
+                translation: "スローインの動作",
+                words: ["両手", "を", "使い", "、", "頭上", "を", "通し", "て", "ボール", "を", "投げ", "る", "。"],
+                answer: "両手 を 使い 、 頭上 を 通し て ボール を 投げ る 。",
+                grammar: "ルール15: スローイン"
+            },
+            {
+                type: "ordering",
+                question: "次の語句を並べ替えて、ゴールキックの正しい手順を説明する文を完成させなさい。<br><br><span style='color:#d32f2f;'>[ ボール / は / ゴールエリア / 内 / の / どの / 地点 / から / でも / キック / できる / 。 ]</span>",
+                translation: "ゴールキックの場所",
+                words: ["ボール", "は", "ゴールエリア", "内", "の", "どの", "地点", "から", "でも", "キック", "できる", "."],
+                answer: "ボール は ゴールエリア 内 の どの 地点 から でも キック できる .",
+                grammar: "ルール16: ゴールキック"
+            },
+            {
+                type: "ordering",
+                question: "次の語句を並べ替えて、ペナルティキックのルールを説明する文を完成させなさい。<br><br><span style='color:#d32f2f;'>[ ゴールキーパー / は / キック / される / まで / ライン / 上 / に / いな / ければ / ならない / 。 ]</span>",
+                translation: "ペナルティキック GKの位置",
+                words: ["ゴールキーパー", "は", "キック", "される", "まで", "ライン", "上", "に", "いな", "ければ", "ならない", "。"],
+                answer: "ゴールキーパー は キック される まで ライン 上 に いな ければ ならない 。",
+                grammar: "ルール14: ペナルティキック"
+            },
+            {
+                type: "ordering",
+                question: "次の語句を並べ替えて、ドロップボールのルールを説明する文を完成させなさい。<br><br><span style='color:#d32f2f;'>[ ドロップボール / は / 審判 / が / ボール / を / 落とし / て / 再開 / する / 。 ]</span>",
+                translation: "ドロップボールの再開",
+                words: ["ドロップボール", "は", "審判", "が", "ボール", "を", "落とし", "て", "再開", "する", "。"],
+                answer: "ドロップボール は 審判 が ボール を 落とし て 再開 する 。",
+                grammar: "ルール8: ドロップボール"
+            },
+            {
+                type: "fill-in",
+                question: "スローインの際、ボールはタッチラインの外側、ボールがタッチラインを越えた（ ）から投げなければならない。",
+                translation: "スローインの場所",
+                choices: ["どこでも", "最も近い場所", "その場所", "1m以内"],
+                answer: "その場所",
+                grammar: "ルール15: スローイン"
+            },
+            {
+                type: "fill-in",
+                question: "フリーキックの際、ボールが（ ）になるまでプレーをしてはならない。",
+                translation: "フリーキックの再開条件",
+                choices: ["動いた", "ゴールに入った", "相手に触れた", "9.15m進んだ"],
+                answer: "動いた",
+                grammar: "ルール13: フリーキック"
+            },
+            {
+                type: "fill-in",
+                question: "コーナーキックは、ボールがゴールラインの外に出たとき、（ ）が最後にボールに触れた場合に与えられる。",
+                translation: "コーナーキックの条件",
+                choices: ["攻撃側", "守備側", "主審", "観客"],
+                answer: "守備側",
+                grammar: "ルール17: コーナーキック"
+            },
+            {
+                type: "fill-in",
+                question: "ペナルティキックの際、キッカー以外の競技者はペナルティエリアと（ ）の外にいなければならない。",
+                translation: "PK時の選手配置",
+                choices: ["センターサークル", "ゴールエリア", "ペナルティアーク", "タッチライン"],
+                answer: "ペナルティアーク",
+                grammar: "ルール14: ペナルティキック"
+            },
+            {
+                type: "fill-in",
+                question: "間接フリーキックからのシュートが、他の競技者に触れずに直接ゴールに入った場合、得点は（ ）。",
+                translation: "間接FKからの得点",
+                choices: ["認められる", "認められない", "ペナルティとなる", "ドロップボールで再開"],
+                answer: "認められない",
+                grammar: "ルール13: 間接FK"
+            },
+
+            // --- 【得点と試合結果】 (10問) ---
+            {
+                type: "fill-in",
+                question: "ゴールは、ボールの（ ）がゴールラインを完全に越えたときに認められる。",
+                translation: "得点の定義",
+                choices: ["半分", "下側", "外側", "全体"],
+                answer: "全体",
+                grammar: "ルール10: ゴール"
+            },
+            {
+                type: "fill-in",
+                question: "試合終了後、両チームの得点が同じだった場合、（ ）となる。",
+                translation: "試合結果の定義",
+                choices: ["勝利", "敗北", "引き分け", "延長戦"],
+                answer: "引き分け",
+                grammar: "ルール10: 結果"
+            },
+            {
+                type: "fill-in",
+                question: "得点後、主審がプレーを再開する合図は（ ）である。",
+                translation: "キックオフの再開",
+                choices: ["旗を振る", "ホイッスル", "ハンドサイン", "時計を見る"],
+                answer: "ホイッスル",
+                grammar: "ルール8: キックオフ"
+            },
+            {
+                type: "ordering",
+                question: "次の語句を並べ替えて、得点が認められないケースを説明する文を完成させなさい。<br><br><span style='color:#d32f2f;'>[ ボール / が / ゴールライン / を / 越える / 前 / に / 反則 / が / あっ / た / 。 ]</span>",
+                translation: "得点無効の条件",
+                words: ["ボール", "が", "ゴールライン", "を", "越える", "前", "に", "反則", "が", "あっ", "た", "。"],
+                answer: "ボール が ゴールライン を 越える 前 に 反則 が あっ た 。",
+                grammar: "ルール10: ゴール無効"
+            },
+            {
+                type: "fill-in",
+                question: "試合の勝敗を決めるPK戦（ペナルティマークからのキック）は、通常（ ）人ずつのキックで行われる。",
+                translation: "PK戦の人数",
+                choices: ["3", "5", "7", "11"],
+                answer: "5",
+                grammar: "PK戦の手順"
+            },
+            {
+                type: "fill-in",
+                question: "ペナルティキックの再キックが必要となるのは、キック時に（ ）があった場合である。",
+                translation: "PK再キックの条件",
+                choices: ["ボールが枠外に出た", "ゴールキーパーが動いた", "不正なフェイント", "審判の指示"],
+                answer: "不正なフェイント",
+                grammar: "ルール14: 反則時の対処"
+            },
+            {
+                type: "fill-in",
+                question: "試合中に雷などの危険な状況が発生した場合、主審は試合を（ ）することができる。",
+                translation: "試合の中断",
+                choices: ["続行", "中断", "終了", "延長"],
+                answer: "中断",
+                grammar: "ルール5: 権限"
+            },
+            {
+                type: "ordering",
+                question: "次の語句を並べ替えて、得点の基本的な定義を説明する文を完成させなさい。<br><br><span style='color:#d32f2f;'>[ 相手 / チーム / より / 多く / の / ゴール / を / 決め / た / チーム / が / 勝者 / だ / 。 ]</span>",
+                translation: "勝者の決定",
+                words: ["相手", "チーム", "より", "多く", "の", "ゴール", "を", "決め", "た", "チーム", "が", "勝者", "だ", "。"],
+                answer: "相手 チーム より 多く の ゴール を 決め た チーム が 勝者 だ 。",
+                grammar: "ルール10: 勝者"
+            },
+            {
+                type: "fill-in",
+                question: "ペナルティキック（PK戦を除く）でボールがゴールに入った場合、その得点は（ ）点として認められる。",
+                translation: "PKの得点",
+                choices: ["1", "2", "0.5", "規定なし"],
+                answer: "1",
+                grammar: "ルール10: 得点の価値"
+            },
+            {
+                type: "fill-in",
+                question: "試合中に、フィールド外から入った物（例：第3者のボール）がプレーに干渉した場合、主審は（ ）で再開する。",
+                translation: "外部干渉",
+                choices: ["フリーキック", "ペナルティキック", "ドロップボール", "スローイン"],
+                answer: "ドロップボール",
+                grammar: "ルール9: ボールアウト"
+            },
+        ];
+
+        // ランダムに並べ替える関数
+        function shuffle(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+        }
+
+        // --- 2. DOM要素の取得と初期設定 ---
+        const quizArea = document.getElementById('quiz-area');
+        const resultArea = document.getElementById('result-area');
+        const questionNumberEl = document.getElementById('question-number');
+        const questionTextEl = document.getElementById('question-text');
+        const translationTextEl = document.getElementById('translation-text');
+        const fillinChoicesEl = document.getElementById('fillin-choices'); // 穴埋め用
+        const orderingArea = document.getElementById('ordering-area');     // 並べ替え用コンテナ
+        const answerDisplay = document.getElementById('answer-display');   // 並べ替え 解答表示エリア
+        const wordChoices = document.getElementById('word-choices');       // 並べ替え 単語選択肢エリア
+        const nextButton = document.getElementById('next-button');
+        const feedbackEl = document.getElementById('feedback');
+        const scoreTextEl = document.getElementById('score-text');
+        const messageEl = document.getElementById('message');
+        const restartButton = document.getElementById('restart-button');
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let shuffledQuizData = [];
+
+        // --- 3. クイズの初期化 ---
+        function startQuiz() {
+            shuffledQuizData = [...quizData]; 
+            shuffle(shuffledQuizData);
+            
+            currentQuestionIndex = 0;
+            score = 0;
+            quizArea.classList.remove('hidden');
+            resultArea.classList.add('hidden');
+            nextButton.textContent = '次の問題へ';
+            loadQuestion();
+        }
+
+        // --- 4. 問題の表示 ---
+        function loadQuestion() {
+            resetState();
+            if (currentQuestionIndex < shuffledQuizData.length) {
+                const currentQuiz = shuffledQuizData[currentQuestionIndex];
+                
+                questionNumberEl.textContent = `Question ${currentQuestionIndex + 1} / ${shuffledQuizData.length}`;
+                translationTextEl.innerHTML = `（補足/分野）${currentQuiz.translation}<br>`;
+
+                // 質問タイプに応じて表示を切り替え
+                if (currentQuiz.type === "fill-in") {
+                    // 穴埋め問題
+                    orderingArea.classList.add('hidden');
+                    fillinChoicesEl.classList.remove('hidden');
+
+                    questionTextEl.innerHTML = `次の **( )** に当てはまる語句を選びなさい。<br><br>**'${currentQuiz.question}'**`;
+                    
+                    // 選択肢を生成（ロジックは従来通り）
+                    const choices = [...currentQuiz.choices];
+                    shuffle(choices);
+
+                    choices.forEach(choice => {
+                        const button = document.createElement('button');
+                        button.textContent = choice;
+                        button.classList.add('choice-button');
+                        button.addEventListener('click', () => selectFillInAnswer(button, choice, currentQuiz.answer, currentQuiz.grammar));
+                        fillinChoicesEl.appendChild(button);
+                    });
+                } else if (currentQuiz.type === "ordering") {
+                    // 並べ替え問題
+                    fillinChoicesEl.classList.add('hidden');
+                    orderingArea.classList.remove('hidden');
+
+                    questionTextEl.innerHTML = currentQuiz.question;
+
+                    // 単語選択肢を生成
+                    const words = [...currentQuiz.words];
+                    shuffle(words);
+
+                    words.forEach((word, index) => {
+                        const button = createWordButton(word, index, 'choice');
+                        wordChoices.appendChild(button);
+                    });
+                }
+            } else {
+                showResult();
+            }
+        }
+
+        // --- 5. 状態のリセット（次の問題の準備） ---
+        function resetState() {
+            nextButton.disabled = true;
+            feedbackEl.textContent = '';
+            
+            // 穴埋め用選択肢のリセット
+            while (fillinChoicesEl.firstChild) {
+                fillinChoicesEl.removeChild(fillinChoicesEl.firstChild);
+            }
+            
+            // 並べ替え用エリアのリセット
+            while (answerDisplay.firstChild) {
+                answerDisplay.removeChild(answerDisplay.firstChild);
+            }
+            while (wordChoices.firstChild) {
+                wordChoices.removeChild(wordChoices.firstChild);
+            }
+        }
+
+        // --- 6. 穴埋め問題の選択肢がクリックされたときの処理 ---
+        function selectFillInAnswer(selectedButton, selectedChoice, correctAnswer, grammar) {
+            const isCorrect = selectedChoice === correctAnswer;
+            checkAnswer(isCorrect, selectedButton, correctAnswer, grammar);
+
+            // 穴埋め問題特有の処理：全てのボタンを無効化
+            Array.from(fillinChoicesEl.children).forEach(button => {
+                button.disabled = true;
+                if (button.textContent === correctAnswer) {
+                    button.classList.add('correct');
+                }
+            });
+        }
+        
+        // --- 7. 並べ替え問題：単語ボタン生成 ---
+        function createWordButton(word, index, location) {
+            const button = document.createElement('button');
+            button.textContent = word;
+            button.classList.add('word-button');
+            button.setAttribute('data-word', word);
+            button.setAttribute('data-index', index); // 元のインデックス
+            
+            if (location === 'choice') {
+                // 選択肢エリアのボタン：クリックで解答エリアへ移動
+                button.addEventListener('click', () => moveWordToAnswer(button));
+            } else {
+                // 解答エリアのボタン：クリックで選択肢エリアへ戻す
+                button.addEventListener('click', () => moveWordToChoices(button));
+            }
+            return button;
+        }
+
+        // --- 8. 並べ替え問題：解答エリアへ移動 ---
+        function moveWordToAnswer(button) {
+            // イベントリスナーを解除/再設定して移動先の動作に変える
+            button.removeEventListener('click', moveWordToAnswer);
+            button.addEventListener('click', moveWordToChoices);
+            answerDisplay.appendChild(button);
+            
+            // 解答が揃ったら判定を有効化
+            const currentQuiz = shuffledQuizData[currentQuestionIndex];
+            if (answerDisplay.children.length === currentQuiz.words.length) {
+                nextButton.disabled = false;
+            }
+        }
+        
+        // --- 9. 並べ替え問題：選択肢エリアへ戻す ---
+        function moveWordToChoices(button) {
+            // イベントリスナーを解除/再設定して移動先の動作に変える
+            button.removeEventListener('click', moveWordToChoices);
+            button.addEventListener('click', moveWordToAnswer);
+            wordChoices.appendChild(button);
+            nextButton.disabled = true;
+            
+            // フィードバックエリアをクリア（やり直しできるように）
+            feedbackEl.textContent = '';
+        }
+
+        // --- 10. 正誤判定の共通ロジック ---
+        function checkAnswer(isCorrect, selectedButton, correctAnswer, grammar) {
+            if (isCorrect) {
+                score++;
+                feedbackEl.textContent = '✅ 正解！';
+                if(selectedButton) selectedButton.classList.add('correct');
+            } else {
+                feedbackEl.innerHTML = `❌ 不正解... (ルール：${grammar})<br>正解は「${correctAnswer}」です。`;
+                if(selectedButton) selectedButton.classList.add('wrong');
+            }
+            nextButton.disabled = false;
+        }
+
+        // --- 11. 次の問題へボタンが押されたときの処理 ---
+        nextButton.addEventListener('click', () => {
+            const currentQuiz = shuffledQuizData[currentQuestionIndex];
+            
+            // 並べ替え問題の場合の最終判定
+            if (currentQuiz.type === "ordering" && answerDisplay.children.length === currentQuiz.words.length) {
+                
+                // 既に判定が終わっているかチェックし、終わっていたら次の問題へ進む
+                if (feedbackEl.textContent.includes('正解') || feedbackEl.textContent.includes('不正解')) {
+                    currentQuestionIndex++;
+                    if (currentQuestionIndex < shuffledQuizData.length) {
+                        loadQuestion();
+                    } else {
+                        showResult();
+                    }
+                    return; // 処理を終了
+                }
+
+                // --- 判定を実行 ---
+                let userAnswer = '';
+                Array.from(answerDisplay.children).forEach(button => {
+                    userAnswer += button.textContent + ' ';
+                });
+                userAnswer = userAnswer.trim();
+
+                const isCorrect = userAnswer === currentQuiz.answer;
+                
+                // 判定結果を表示
+                checkAnswer(isCorrect, null, currentQuiz.answer, currentQuiz.grammar);
+                
+                // 判定後、すべてのボタンを無効化
+                Array.from(answerDisplay.children).forEach(button => button.disabled = true);
+                Array.from(wordChoices.children).forEach(button => button.disabled = true);
+                
+                // 不正解の場合、正解の並び順をフィードバックエリアに表示
+                if (!isCorrect) {
+                    const correctWords = currentQuiz.answer.split(' ');
+                    const correctDisplay = document.createElement('p');
+                    correctDisplay.innerHTML = '<br><strong>正しい並び順:</strong> ';
+                    correctWords.forEach(word => {
+                        const correctButton = document.createElement('button');
+                        correctButton.textContent = word;
+                        correctButton.classList.add('word-button', 'correct');
+                        correctButton.disabled = true;
+                        correctDisplay.appendChild(correctButton);
+                    });
+                    feedbackEl.appendChild(correctDisplay);
+                }
+                
+                // 判定が終わったので、ボタンを「次の問題へ」として次のクリックで進行可能にする
+                nextButton.textContent = '次の問題へ';
+                
+            } else {
+                // 穴埋め問題、または判定後の並べ替え問題の場合に次の処理へ進む
+                currentQuestionIndex++;
+                if (currentQuestionIndex < shuffledQuizData.length) {
+                    loadQuestion();
+                } else {
+                    showResult();
+                }
+            }
+        });
+
+        // --- 12. 結果の表示 (最後の問題が終わった後に実行される) ---
+        function showResult() {
+            quizArea.classList.add('hidden');
+            resultArea.classList.remove('hidden');
+
+            const totalQuestions = shuffledQuizData.length;
+            
+            scoreTextEl.textContent = `${score} / ${totalQuestions} 問 正解`;
+            
+            const percentage = (score / totalQuestions) * 100;
+
+            let message = '';
+            if (percentage === 100) {
+                message = '💯 満点おめでとう！ルールは完璧だね！ 🏆';
+            } else if (percentage >= 80) {
+                message = '✨ 素晴らしい成績！細かいルールを少し復習すれば完璧！ 🚀';
+            } else if (percentage >= 60) {
+                message = '👍 よく頑張りました！間違いやすいセットプレーのルールを重点的に復習しよう！ 💪';
+            } else {
+                message = '📚 もう少し頑張ろう！基礎ルールからしっかり見直して、もう一度チャレンジだ！ 💡';
+            }
+            messageEl.textContent = message;
+        }
+
+        // --- 13. もう一度チャレンジボタンが押されたときの処理 ---
+        restartButton.addEventListener('click', startQuiz);
+
+        // 最初の起動
+        startQuiz(); 
+    </script>
+</body>
+</html>
